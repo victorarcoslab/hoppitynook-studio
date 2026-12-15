@@ -1,0 +1,6 @@
+node_modules
+saida/
+story.json
+words.json
+*.wav
+__pycache__/

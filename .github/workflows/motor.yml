@@ -1,0 +1,103 @@
+name: motor
+# Shorts de blocos do Hoppity Nook (motor/): Gemini grátis escreve, Kokoro narra, Chrome desenha, a API do YouTube publica.
+# Nunca usa Claude. 5 Shorts por dia (um por rodada). Liga/desliga em motor/ligado.json (ativo / publicar).
+on:
+  schedule:
+    - cron: "20 13,16,19,22 * * *"
+    - cron: "20 1 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main, claude/project-thread-dbd6sr]
+    paths: ["motor/**", "!motor/feitos.json", "!motor/publicados.jsonl", "!motor/amostras/**", ".github/workflows/motor.yml"]
+concurrency: {group: motor, cancel-in-progress: false}
+permissions: {contents: write, actions: write}
+jobs:
+  short:
+    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[motor]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      PYTHONUNBUFFERED: "1"
+      HF_HUB_DISABLE_XET: "1"
+      CHROME: /usr/bin/google-chrome
+      KOKORO_DIR: /home/runner/.cache/kokoro
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 100}
+      - name: gate
+        id: gate
+        run: |
+          A=$(python3 -c "import json;print(int(json.load(open('motor/ligado.json'))['ativo']))")
+          if [ "$A" != 1 ]; then echo "motor desligado"; echo "skip=1" >> "$GITHUB_OUTPUT"; fi
+          if [ "${{ github.ref_name }}" = main ]; then echo "args=--publicar" >> "$GITHUB_OUTPUT"; fi
+          if [ "${{ github.ref_name }}" != main ] && [ -f motor/story_teste.json ]; then cp motor/story_teste.json motor/story.json; echo "args=--reusar" >> "$GITHUB_OUTPUT"; fi
+          # cota do dia: 5 Shorts por dia UTC (linhas novas em publicados.jsonl hoje). O agendador do GitHub pula horários,
+          # então cada rodada dispara a próxima (passo "encadear") e o vídeo sai agendado (publishAt) no horário certo.
+          N=$(git log --since="$(date -u +%F)T00:00:00Z" -p --format= -- motor/publicados.jsonl | grep -c '^+{' || true)
+          echo "Shorts já enviados hoje: $N"
+          if [ "${{ github.ref_name }}" = main ] && [ "$N" -ge 5 ]; then echo "cota do dia cumprida"; echo "skip=1" >> "$GITHUB_OUTPUT"; fi
+          PA=$(python3 -c "
+          import datetime as d, json
+          hs=sorted(json.load(open('motor/ligado.json'))['horarios_utc'])
+          n=$N; now=d.datetime.now(d.timezone.utc)
+          s=[now.replace(hour=h,minute=20,second=0,microsecond=0) for h in hs][min(n,len(hs)-1)]
+          print(s.strftime('%Y-%m-%dT%H:%M:%SZ') if s>now+d.timedelta(minutes=20) else '')")
+          echo "PUBLISH_AT=$PA" >> "$GITHUB_ENV"; echo "publishAt: ${PA:-agora}"
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.skip != '1'
+        with: {node-version: 22}
+      - uses: actions/setup-python@v5
+        if: steps.gate.outputs.skip != '1'
+        with: {python-version: "3.12"}
+      - uses: actions/cache@v4
+        if: steps.gate.outputs.skip != '1'
+        with:
+          path: |
+            ~/.cache/kokoro
+            ~/.cache/huggingface
+          key: motor-models-v1
+      - name: dependencies
+        if: steps.gate.outputs.skip != '1'
+        run: |
+          sudo apt-get install -y -q ffmpeg >/dev/null 2>&1 || (sudo apt-get update -q >/dev/null && sudo apt-get install -y -q ffmpeg >/dev/null)
+          pip install -q numpy scipy soundfile kokoro-onnx faster-whisper requests
+          mkdir -p "$KOKORO_DIR"
+          [ -s "$KOKORO_DIR/kokoro.onnx" ] || curl -sL --retry 4 -o "$KOKORO_DIR/kokoro.onnx" https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+          [ -s "$KOKORO_DIR/voices.bin" ] || curl -sL --retry 4 -o "$KOKORO_DIR/voices.bin" https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+          cd motor && npm install --no-audit --no-fund --silent
+      - name: secrets
+        if: steps.gate.outputs.skip != '1'
+        env:
+          ENV_FILES: ${{ secrets.ENV_FILES }}
+          GEMINI_SECRET: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -n "$ENV_FILES" ]; then echo "$ENV_FILES" | base64 -d | tar xz; fi
+          { cat */.env 2>/dev/null || true; } | while IFS='=' read -r k v; do v=$(echo "$v" | tr -d '\r"'"'"); if [ ${#v} -ge 8 ]; then echo "::add-mask::$v"; fi; done
+          if [ -n "$GEMINI_SECRET" ]; then echo "GEMINI_API_KEY=$GEMINI_SECRET" >> "$GITHUB_ENV"; fi
+          ls */.env 2>/dev/null || echo "sem .env (rodada de teste)"
+      - name: short
+        if: steps.gate.outputs.skip != '1'
+        run: python motor/linha.py ${{ steps.gate.outputs.args }}
+      - name: save history
+        if: always() && steps.gate.outputs.skip != '1'
+        run: |
+          rm -f */.env
+          git config user.name "motor" && git config user.email "motor@users.noreply.github.com"
+          if [ "${{ github.ref_name }}" != main ]; then mkdir -p motor/amostras && cp motor/saida/* motor/amostras/ 2>/dev/null || true; git add -f motor/amostras; fi
+          for f in motor/feitos.json motor/publicados.jsonl motor/historias; do [ -e $f ] && git add $f; done; true
+          git diff --cached --quiet && exit 0
+          git commit -q -m "motor: histórico $(date -u +%FT%H%MZ)"
+          ok=0; for i in 1 2 3 4; do git pull -q --rebase --autostash origin ${{ github.ref_name }} && git push -q origin HEAD:${{ github.ref_name }} && ok=1 && break; sleep 7; done
+          [ $ok = 1 ] || { echo "::error::histórico não foi salvo"; git status; exit 1; }
+      - name: encadear
+        # dispara a próxima rodada até fechar os 5 do dia (o cron fica só de reserva)
+        if: always() && steps.gate.outputs.skip != '1' && github.ref_name == 'main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          git pull -q --rebase origin main || true
+          N=$(git log --since="$(date -u +%F)T00:00:00Z" -p --format= -- motor/publicados.jsonl | grep -c '^+{' || true)
+          R=$(gh api "repos/$REPO/actions/workflows/motor.yml/runs?created=>=$(date -u +%F)" --jq .total_count)
+          echo "enviados hoje: $N, rodadas hoje: $R"
+          if [ "$N" -lt 5 ] && [ "$R" -lt 18 ]; then gh api -X POST "repos/$REPO/actions/workflows/motor.yml/dispatches" -f ref=main && echo "próxima rodada disparada"; fi

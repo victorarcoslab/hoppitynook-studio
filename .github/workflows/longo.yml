@@ -1,0 +1,69 @@
+name: longo
+# Longo diário do Hoppity Nook: coletânea 16:9 das histórias dos Shorts (motor/longo.py). Nunca usa Claude.
+# Liga/desliga em motor/ligado.json (ativo / publicar / longo).
+on:
+  schedule:
+    - cron: "40 10 * * *"
+  workflow_dispatch:
+concurrency: {group: longo, cancel-in-progress: false}
+permissions: {contents: write}
+jobs:
+  longo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      PYTHONUNBUFFERED: "1"
+      HF_HUB_DISABLE_XET: "1"
+      CHROME: /usr/bin/google-chrome
+      KOKORO_DIR: /home/runner/.cache/kokoro
+    steps:
+      - uses: actions/checkout@v4
+      - name: gate
+        id: gate
+        run: |
+          A=$(python3 -c "import json;d=json.load(open('motor/ligado.json'));print(int(d['ativo'] and d.get('longo',True)))")
+          if [ "$A" != 1 ]; then echo "longo desligado"; echo "skip=1" >> "$GITHUB_OUTPUT"; fi
+          # um longo por dia UTC
+          if [ -f motor/longos.jsonl ] && grep -q "\"at\": \"$(date -u +%F)" motor/longos.jsonl; then echo "longo de hoje já saiu"; echo "skip=1" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.skip != '1'
+        with: {node-version: 22}
+      - uses: actions/setup-python@v5
+        if: steps.gate.outputs.skip != '1'
+        with: {python-version: "3.12"}
+      - uses: actions/cache@v4
+        if: steps.gate.outputs.skip != '1'
+        with:
+          path: |
+            ~/.cache/kokoro
+            ~/.cache/huggingface
+          key: motor-models-v1
+      - name: dependencies
+        if: steps.gate.outputs.skip != '1'
+        run: |
+          sudo apt-get install -y -q ffmpeg >/dev/null 2>&1 || (sudo apt-get update -q >/dev/null && sudo apt-get install -y -q ffmpeg >/dev/null)
+          pip install -q numpy scipy soundfile kokoro-onnx faster-whisper requests
+          mkdir -p "$KOKORO_DIR"
+          [ -s "$KOKORO_DIR/kokoro.onnx" ] || curl -sL --retry 4 -o "$KOKORO_DIR/kokoro.onnx" https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+          [ -s "$KOKORO_DIR/voices.bin" ] || curl -sL --retry 4 -o "$KOKORO_DIR/voices.bin" https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+          cd motor && npm install --no-audit --no-fund --silent
+      - name: secrets
+        if: steps.gate.outputs.skip != '1'
+        env:
+          ENV_FILES: ${{ secrets.ENV_FILES }}
+        run: |
+          if [ -n "$ENV_FILES" ]; then echo "$ENV_FILES" | base64 -d | tar xz; fi
+          { cat */.env 2>/dev/null || true; } | while IFS='=' read -r k v; do v=$(echo "$v" | tr -d '\r"'"'"); if [ ${#v} -ge 8 ]; then echo "::add-mask::$v"; fi; done
+      - name: longo
+        if: steps.gate.outputs.skip != '1'
+        run: python motor/longo.py --publicar
+      - name: save history
+        if: always() && steps.gate.outputs.skip != '1'
+        run: |
+          rm -f */.env
+          git config user.name "motor" && git config user.email "motor@users.noreply.github.com"
+          [ -f motor/longos.jsonl ] && git add motor/longos.jsonl; true
+          git diff --cached --quiet && exit 0
+          git commit -q -m "longo: histórico $(date -u +%FT%H%MZ)"
+          ok=0; for i in 1 2 3 4; do git pull -q --rebase --autostash origin ${{ github.ref_name }} && git push -q origin HEAD:${{ github.ref_name }} && ok=1 && break; sleep 7; done
+          [ $ok = 1 ] || { echo "::error::histórico não foi salvo"; exit 1; }
