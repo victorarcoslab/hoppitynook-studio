@@ -34,5 +34,14 @@
 "friend": "Koa",
 "place": "tree",
 "id": "BehhPIcS5oc"
+},
+{
+"title": "In This Town, Every Compliment Turns Into a BUTTERFLY",
+"thing": "butterfly",
+"trigger": "compliment",
+"combo": "compliment>butterfly",
+"friend": "Otto",
+"place": "rock",
+"id": "lt6owvHxBao"
 }
 ]
