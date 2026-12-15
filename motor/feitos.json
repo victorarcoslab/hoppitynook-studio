@@ -43,5 +43,14 @@
 "friend": "Otto",
 "place": "rock",
 "id": "lt6owvHxBao"
+},
+{
+"title": "In This Town, Every Wild Story Turns Into a BALLOON",
+"thing": "balloon",
+"trigger": "wild story",
+"combo": "wild story>balloon",
+"friend": "Ziggy",
+"place": "rock",
+"id": "PxcrvIiW1eo"
 }
 ]
