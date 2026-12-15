@@ -1,0 +1,21 @@
+{
+ "nome": "Hoppity Nook",
+ "handle": "@HoppityNook",
+ "youtube_channel_id": "UCtz-DuRQeo51eIUAYw96m7g",
+ "idioma": "en",
+ "publico": "kids",
+ "made_for_kids": true,
+ "categoria": 24,
+ "slogan": "Happy little stories for little ones",
+ "formato": null,
+ "voz": null,
+ "hashtags": ["#hoppitynook", "#kidsvideos"],
+ "paleta": {
+  "ceu": "#8FD8F5",
+  "sol": "#FFD23F",
+  "grama": "#6CCB5F",
+  "tinta": "#3B2A4A",
+  "rosa": "#FFB3C7",
+  "destaque": "#FF6B4A"
+ }
+}

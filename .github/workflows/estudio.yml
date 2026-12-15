@@ -1,0 +1,24 @@
+name: estudio
+
+# Só manual por enquanto. O agendamento (cron) entra junto com o motor, quando o formato for definido.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linha:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Conferir se o canal está ligado
+        id: modo
+        run: echo "ativo=$(python3 -c "import json;print(str(json.load(open('modo.json'))['ativo']).lower())")" >> "$GITHUB_OUTPUT"
+      - name: Motor
+        if: steps.modo.outputs.ativo == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          test -f motor/linha.py || { echo "motor/linha.py ainda não existe"; exit 1; }
+          python3 motor/linha.py
