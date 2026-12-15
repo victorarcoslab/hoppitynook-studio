@@ -7,9 +7,10 @@ const mime = { '.html': 'text/html', '.mjs': 'text/javascript', '.js': 'text/jav
 const srv = http.createServer((q, r) => { const p = path.join(root, decodeURIComponent(q.url.split('?')[0])); fs.readFile(p, (e, d) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { 'content-type': mime[path.extname(p)] || 'application/octet-stream' }); r.end(d); } }); }).listen(8123);
 const mode = process.argv[2];
 const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const pg = await b.newPage({ viewport: { width: 1080, height: 1920 } });
+const VW = +(process.env.HN_W || 1080), VH = +(process.env.HN_H || 1920);
+const pg = await b.newPage({ viewport: { width: VW, height: VH } });
 pg.on('console', m => console.log('[page]', m.text())); pg.on('pageerror', e => console.log('[err]', e.message));
-await pg.goto('http://localhost:8123/index.html'); await pg.waitForFunction('window.ready', null, { timeout: 120000 });
+await pg.goto(`http://localhost:8123/index.html?w=${VW}&h=${VH}`); await pg.waitForFunction('window.ready', null, { timeout: 120000 });
 const info = await pg.evaluate('window.info');
 if (mode === 'stills') { // node render.mjs stills out.jpg [shot indexes or 'all'] [frac]
   const sel = process.argv[4] && process.argv[4] !== 'all' ? process.argv[4].split(',').map(Number) : info.start.map((_, i) => i); const fr = +(process.argv[5] || .6);

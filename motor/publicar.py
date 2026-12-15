@@ -41,7 +41,7 @@ def main(mp4: str, meta: str):
     m = json.loads(Path(meta).read_text())
     tags = [str(t).strip("# ").strip() for t in m.get("tags", []) if str(t).strip("# ").strip()][:12]
     desc = (m.get("description", "").strip() + "\n\nAn original Hoppity Nook story. Animated with code; narration by a synthetic voice.\n\n"
-            + " ".join(CANAL.get("hashtags", [])) + " #storytime #shorts")
+            + " ".join(CANAL.get("hashtags", [])) + " #storytime" + ("" if m.get("longo") else " #shorts"))
     title = m["title"].strip()[:95]
     body = {"snippet": {"title": title, "description": desc[:4900], "tags": tags, "categoryId": str(CANAL.get("categoria", "24")),
                         "defaultLanguage": "en", "defaultAudioLanguage": "en"},
@@ -64,7 +64,7 @@ def main(mp4: str, meta: str):
     if u.status_code not in (200, 201):
         raise SystemExit(f"publicar: upload {u.status_code} {u.text[:300]}")
     vid = u.json()["id"]
-    print(f"PUBLICADO https://youtube.com/shorts/{vid}" + (f" (agendado {pa})" if pa else ""))
+    print(f"PUBLICADO https://youtu.be/{vid}" + (f" (agendado {pa})" if pa else ""))
     return vid
 
 

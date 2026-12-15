@@ -24,7 +24,7 @@ PRINTS = ["zip", "star", "planet", "plaid", "stripes", "heart", "plain"]
 SHIRTS = ["#ffc928", "#b04cf0", "#2aa8f0", "#ff6f4a", "#39c98a", "#ff6fae", "#3d5be0", "#f2f2f2", "#e04848", "#20b8b0"]
 HAIRC = ["#6b4a2e", "#1a1a1f", "#e8742a", "#f0d060", "#3a2a20", "#8a3f20", "#c9a070"]
 SKINS = ["#f7d2ab", "#f7d2ab", "#e6b88a", "#c98f62", "#9a6a44"]
-PETS = ["#fbfbfb", "#f2a65a", "#b9bcc6", "#3a3a44", "#f5e2b8"]
+PETS = ["#fbfbfb", "#f2a65a", "#c9ccd6", "#f5e2b8", "#ffd9e6"]
 NAMES_F = ["Pip", "Lulu", "Mabel", "Dot", "Nell", "Tilly", "Juno", "Wren", "Posy", "Bea", "Kiki", "Zuzu"]
 NAMES_M = ["Milo", "Otto", "Gus", "Finn", "Teddy", "Bo", "Ziggy", "Remy", "Hank", "Ollie", "Koa", "Jax"]
 

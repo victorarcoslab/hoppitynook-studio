@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-export const W = 1080, H = 1920;
+const QS = new URLSearchParams(typeof location !== 'undefined' ? location.search : '');
+export const W = +(QS.get('w') || 1080), H = +(QS.get('h') || 1920);
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
 // ---------- deterministic random

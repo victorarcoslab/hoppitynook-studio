@@ -2,7 +2,7 @@ import json,numpy as np,soundfile as sf
 sr=48000
 import scipy.signal as ss
 n,sr0=sf.read("narr.wav"); n=ss.resample_poly(n,2,1).astype(np.float32)
-wd=json.load(open("words.json"))  # tempos das palavras (audio.py); dur=wd["dur"]; N=int(dur*sr)+sr//2
+wd=json.load(open("words.json")); dur=wd["dur"]; N=int(dur*sr)+sr//2
 first={}
 for s,a,b in wd["words"]: first.setdefault(s,a)
 K=max(first)+1

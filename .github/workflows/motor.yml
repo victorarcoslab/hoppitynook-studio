@@ -84,7 +84,7 @@ jobs:
           rm -f */.env
           git config user.name "motor" && git config user.email "motor@users.noreply.github.com"
           if [ "${{ github.ref_name }}" != main ]; then mkdir -p motor/amostras && cp motor/saida/* motor/amostras/ 2>/dev/null || true; git add -f motor/amostras; fi
-          for f in motor/feitos.json motor/publicados.jsonl; do [ -f $f ] && git add $f; done; true
+          for f in motor/feitos.json motor/publicados.jsonl motor/historias; do [ -e $f ] && git add $f; done; true
           git diff --cached --quiet && exit 0
           git commit -q -m "motor: histórico $(date -u +%FT%H%MZ)"
           ok=0; for i in 1 2 3 4; do git pull -q --rebase --autostash origin ${{ github.ref_name }} && git push -q origin HEAD:${{ github.ref_name }} && ok=1 && break; sleep 7; done

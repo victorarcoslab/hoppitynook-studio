@@ -61,6 +61,8 @@ def main():
         with (HERE / "publicados.jsonl").open("a") as f:
             f.write(json.dumps({"id": vid, "title": story["title"], "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                                 "publishAt": os.environ.get("PUBLISH_AT", "")}) + "\n")
+    (HERE / "historias").mkdir(exist_ok=True)   # guardada para a coletânea longa do dia (longo.py)
+    (HERE / "historias" / f"{slug}.json").write_text(json.dumps(dict(story, id=vid), indent=1, ensure_ascii=False))
     feitos = json.loads((HERE / "feitos.json").read_text())
     m = story["meta"]
     feitos.append({"title": story["title"], "thing": m["thing"], "trigger": m["trigger"], "combo": f"{m['trigger']}>{m['thing']}",
