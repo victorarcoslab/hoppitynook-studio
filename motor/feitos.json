@@ -1,1 +1,11 @@
-[]
+[
+{
+"title": "In This Town, Every Thank-You Turns Into a BUTTERFLY",
+"thing": "butterfly",
+"trigger": "thank-you",
+"combo": "thank-you>butterfly",
+"friend": "Gus",
+"place": "tree",
+"id": null
+}
+]

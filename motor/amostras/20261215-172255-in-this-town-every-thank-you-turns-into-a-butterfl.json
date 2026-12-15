@@ -1,0 +1,23 @@
+{
+ "title": "In This Town, Every Thank-You Turns Into a BUTTERFLY",
+ "description": "In this town, saying thank you out loud makes a butterfly appear. One shy girl has never said it, until her little brother gets stuck at the top of the giant oak tree.",
+ "tags": [
+  "kids story",
+  "story for kids",
+  "animated story",
+  "butterfly",
+  "thank you",
+  "funny story",
+  "bedtime story",
+  "hoppity nook"
+ ],
+ "meta": {
+  "thing": "butterfly",
+  "trigger": "thank-you",
+  "place": "tree",
+  "season": "winter",
+  "friend": "Gus",
+  "rel": "little brother"
+ },
+ "dur": 72.7
+}
