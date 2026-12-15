@@ -7,5 +7,14 @@
 "friend": "Gus",
 "place": "tree",
 "id": null
+},
+{
+"title": "In This Town, Every Good Idea Turns Into a BALLOON",
+"thing": "balloon",
+"trigger": "good idea",
+"combo": "good idea>balloon",
+"friend": "Hank",
+"place": "rock",
+"id": "NJ2VvnHdd40"
 }
 ]
