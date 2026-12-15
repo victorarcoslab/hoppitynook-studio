@@ -16,5 +16,14 @@
 "friend": "Hank",
 "place": "rock",
 "id": "NJ2VvnHdd40"
+},
+{
+"title": "In This Town, Every Guess Turns Into a STAR",
+"thing": "star",
+"trigger": "guess",
+"combo": "guess>star",
+"friend": "Ollie",
+"place": "tower",
+"id": "EJdB7ZLQIYE"
 }
 ]
