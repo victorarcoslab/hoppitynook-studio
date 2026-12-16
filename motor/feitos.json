@@ -79,5 +79,14 @@
 "friend": "Jax",
 "place": "tree",
 "id": "i-AP0i17ZRc"
+},
+{
+"title": "In This Town, Every Why Turns Into a STAR",
+"thing": "star",
+"trigger": "'why?'",
+"combo": "'why?'>star",
+"friend": "Bo",
+"place": "tree",
+"id": "uNeTJ2QSiy8"
 }
 ]
