@@ -23,6 +23,11 @@ jobs:
         run: |
           A=$(python3 -c "import json;d=json.load(open('motor/ligado.json'));print(int(d['ativo'] and d.get('longo',True)))")
           if [ "$A" != 1 ]; then echo "longo desligado"; echo "skip=1" >> "$GITHUB_OUTPUT"; fi
+          L=$(python3 -c "
+          import json, os, time
+          a = json.load(open('motor/limite.json')).get('ate', '') if os.path.exists('motor/limite.json') else ''
+          print(int(a > time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())))")
+          if [ "$L" = 1 ]; then echo "limite de envios do YouTube: em pausa (motor/limite.json)"; echo "skip=1" >> "$GITHUB_OUTPUT"; fi
           # um longo por dia UTC
           if [ -f motor/longos.jsonl ] && grep -q "\"at\": \"$(date -u +%F)" motor/longos.jsonl; then echo "longo de hoje já saiu"; echo "skip=1" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-node@v4
@@ -62,7 +67,7 @@ jobs:
         run: |
           rm -f */.env
           git config user.name "motor" && git config user.email "motor@users.noreply.github.com"
-          [ -f motor/longos.jsonl ] && git add motor/longos.jsonl; true
+          for f in motor/longos.jsonl motor/limite.json; do [ -e $f ] && git add $f; done; true
           git diff --cached --quiet && exit 0
           git commit -q -m "longo: histórico $(date -u +%FT%H%MZ)"
           ok=0; for i in 1 2 3 4; do git pull -q --rebase --autostash origin ${{ github.ref_name }} && git push -q origin HEAD:${{ github.ref_name }} && ok=1 && break; sleep 7; done

@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, claude/project-thread-dbd6sr]
-    paths: ["motor/**", "!motor/feitos.json", "!motor/publicados.jsonl", "!motor/amostras/**", ".github/workflows/motor.yml"]
+    paths: ["motor/**", "!motor/feitos.json", "!motor/publicados.jsonl", "!motor/limite.json", "!motor/amostras/**", ".github/workflows/motor.yml"]
 concurrency: {group: motor, cancel-in-progress: false}
 permissions: {contents: write, actions: write}
 jobs:
@@ -24,6 +24,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 100}
+      - name: longo de reserva
+        # o agendador do GitHub pula horários: se o longo de hoje ainda não saiu depois das 11 UTC, esta rodada o dispara
+        if: github.ref_name == 'main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          [ "$(date -u +%H)" -ge 11 ] || exit 0
+          if [ -f motor/longos.jsonl ] && grep -q "\"at\": \"$(date -u +%F)" motor/longos.jsonl; then exit 0; fi
+          L=$(python3 -c "
+          import json, os, time
+          a = json.load(open('motor/limite.json')).get('ate', '') if os.path.exists('motor/limite.json') else ''
+          print(int(a > time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())))")
+          [ "$L" = 1 ] && exit 0
+          T=$(gh api "repos/$REPO/actions/workflows/longo.yml/runs?created=>=$(date -u +%F)" --jq .total_count)
+          A=$(gh api "repos/$REPO/actions/workflows/longo.yml/runs?per_page=5" --jq '[.workflow_runs[]|select(.status!="completed")]|length')
+          echo "longo hoje: $T rodadas, $A em andamento"
+          if [ "$A" = 0 ] && [ "$T" -lt 3 ]; then gh api -X POST "repos/$REPO/actions/workflows/longo.yml/dispatches" -f ref=main && echo "longo disparado"; fi
       - name: gate
         id: gate
         run: |
@@ -36,6 +54,11 @@ jobs:
           N=$(git log --since="$(date -u +%F)T00:00:00Z" -p --format= -- motor/publicados.jsonl | grep -c '^+{' || true)
           echo "Shorts já enviados hoje: $N"
           if [ "${{ github.ref_name }}" = main ] && [ "$N" -ge 5 ]; then echo "cota do dia cumprida"; echo "skip=1" >> "$GITHUB_OUTPUT"; fi
+          L=$(python3 -c "
+          import json, os, time
+          a = json.load(open('motor/limite.json')).get('ate', '') if os.path.exists('motor/limite.json') else ''
+          print(int(a > time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())))")
+          if [ "$L" = 1 ]; then echo "limite de envios do YouTube: em pausa (motor/limite.json)"; echo "skip=1" >> "$GITHUB_OUTPUT"; fi
           PA=$(python3 -c "
           import datetime as d, json
           hs=sorted(json.load(open('motor/ligado.json'))['horarios_utc'])
@@ -84,7 +107,7 @@ jobs:
           rm -f */.env
           git config user.name "motor" && git config user.email "motor@users.noreply.github.com"
           if [ "${{ github.ref_name }}" != main ]; then mkdir -p motor/amostras && cp motor/saida/* motor/amostras/ 2>/dev/null || true; git add -f motor/amostras; fi
-          for f in motor/feitos.json motor/publicados.jsonl motor/historias; do [ -e $f ] && git add $f; done; true
+          for f in motor/feitos.json motor/publicados.jsonl motor/historias motor/limite.json; do [ -e $f ] && git add $f; done; true
           git diff --cached --quiet && exit 0
           git commit -q -m "motor: histórico $(date -u +%FT%H%MZ)"
           ok=0; for i in 1 2 3 4; do git pull -q --rebase --autostash origin ${{ github.ref_name }} && git push -q origin HEAD:${{ github.ref_name }} && ok=1 && break; sleep 7; done
