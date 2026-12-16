@@ -88,5 +88,14 @@
 "friend": "Bo",
 "place": "tree",
 "id": "uNeTJ2QSiy8"
+},
+{
+"title": "In This Town, Every Hello Turns Into a KITE",
+"thing": "kite",
+"trigger": "hello",
+"combo": "hello>kite",
+"friend": "Remy",
+"place": "rock",
+"id": "6r1G0qyJy44"
 }
 ]
