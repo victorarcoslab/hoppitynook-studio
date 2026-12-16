@@ -52,5 +52,14 @@
 "friend": "Ziggy",
 "place": "rock",
 "id": "PxcrvIiW1eo"
+},
+{
+"title": "In This Town, Every Brag Turns Into a KITE",
+"thing": "kite",
+"trigger": "brag",
+"combo": "brag>kite",
+"friend": "Finn",
+"place": "rock",
+"id": "lm2w3LFOCpA"
 }
 ]
