@@ -70,5 +70,14 @@
 "friend": "Teddy",
 "place": "tower",
 "id": "32fiC3qtfFM"
+},
+{
+"title": "In This Town, Every Fib Turns Into a LANTERN",
+"thing": "lantern",
+"trigger": "fib (white lie)",
+"combo": "fib (white lie)>lantern",
+"friend": "Jax",
+"place": "tree",
+"id": "i-AP0i17ZRc"
 }
 ]
