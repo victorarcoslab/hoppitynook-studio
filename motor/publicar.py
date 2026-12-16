@@ -6,7 +6,7 @@ Credenciais: YOUTUBE_CLIENT_ID / YOUTUBE_CLIENT_SECRET / YOUTUBE_REFRESH_TOKEN d
 ordem: publicador/.env, longo/.env, qualquer */.env (vêm do segredo do repo no workflow; nada é gravado no git).
 """
 from __future__ import annotations
-import json, os, sys
+import json, os, sys, time
 from pathlib import Path
 import requests
 
@@ -57,6 +57,12 @@ def main(mp4: str, meta: str):
                       headers={**h, "Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": "video/mp4",
                                "X-Upload-Content-Length": str(size)}, json=body)
     if r.status_code != 200:
+        if "uploadLimitExceeded" in r.text:
+            # limite diário de envios do canal no YouTube (janela móvel de 24 h): marca uma pausa de 3 h para as
+            # próximas rodadas não renderizarem à toa (os workflows leem motor/limite.json no gate)
+            ate = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + 3 * 3600))
+            (Path(__file__).parent / "limite.json").write_text(json.dumps({"ate": ate}) + "\n")
+            print(f"publicar: limite de envios do YouTube atingido; pausa até {ate}")
         raise SystemExit(f"publicar: início do upload {r.status_code} {r.text[:300]}")
     with open(mp4, "rb") as f:
         u = requests.put(r.headers["Location"], data=f, timeout=1800,
