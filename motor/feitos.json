@@ -61,5 +61,14 @@
 "friend": "Finn",
 "place": "rock",
 "id": "lm2w3LFOCpA"
+},
+{
+"title": "In This Town, Every Nickname Turns Into a BIRD",
+"thing": "bird",
+"trigger": "nickname",
+"combo": "nickname>bird",
+"friend": "Teddy",
+"place": "tower",
+"id": "32fiC3qtfFM"
 }
 ]
