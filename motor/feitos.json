@@ -106,5 +106,14 @@
 "friend": "Tilly",
 "place": "tree",
 "id": "Ss7Ud9AIDpA"
+},
+{
+"title": "In This Town, Every Complaint Turns Into a KITE",
+"thing": "kite",
+"trigger": "complaint",
+"combo": "complaint>kite",
+"friend": "Hank",
+"place": "tree",
+"id": "IOkAUjnITY0"
 }
 ]
