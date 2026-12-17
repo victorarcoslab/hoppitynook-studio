@@ -97,5 +97,14 @@
 "friend": "Remy",
 "place": "rock",
 "id": "6r1G0qyJy44"
+},
+{
+"title": "In This Town, Every Joke Turns Into a BUTTERFLY",
+"thing": "butterfly",
+"trigger": "joke",
+"combo": "joke>butterfly",
+"friend": "Tilly",
+"place": "tree",
+"id": "Ss7Ud9AIDpA"
 }
 ]
