@@ -124,5 +124,14 @@
 "friend": "Milo",
 "place": "tree",
 "id": "60e7SDqVo7M"
+},
+{
+"title": "In This Town, Every Song Turns Into a CLOUD",
+"thing": "cloud",
+"trigger": "song hummed out loud",
+"combo": "song hummed out loud>cloud",
+"friend": "Gus",
+"place": "rock",
+"id": "hhsELsTgld0"
 }
 ]
