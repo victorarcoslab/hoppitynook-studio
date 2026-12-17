@@ -115,5 +115,14 @@
 "friend": "Hank",
 "place": "tree",
 "id": "IOkAUjnITY0"
+},
+{
+"title": "In This Town, Every Rhyme Turns Into a BUTTERFLY",
+"thing": "butterfly",
+"trigger": "rhyme",
+"combo": "rhyme>butterfly",
+"friend": "Milo",
+"place": "tree",
+"id": "60e7SDqVo7M"
 }
 ]
