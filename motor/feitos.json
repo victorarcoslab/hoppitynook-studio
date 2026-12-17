@@ -133,5 +133,14 @@
 "friend": "Gus",
 "place": "rock",
 "id": "hhsELsTgld0"
+},
+{
+"title": "In This Town, Every Goodnight Turns Into a BUTTERFLY",
+"thing": "butterfly",
+"trigger": "goodnight",
+"combo": "goodnight>butterfly",
+"friend": "Pip",
+"place": "tower",
+"id": "VLP5rVpxozQ"
 }
 ]
