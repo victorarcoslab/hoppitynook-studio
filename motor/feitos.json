@@ -151,5 +151,14 @@
 "friend": "Dot",
 "place": "rock",
 "id": "Y3SQ13LM2gE"
+},
+{
+"title": "In This Town, Every Cheer Turns Into a BUTTERFLY",
+"thing": "butterfly",
+"trigger": "cheer",
+"combo": "cheer>butterfly",
+"friend": "Otto",
+"place": "rock",
+"id": "GcZLK0Hot6Q"
 }
 ]
