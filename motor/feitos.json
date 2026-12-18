@@ -142,5 +142,14 @@
 "friend": "Pip",
 "place": "tower",
 "id": "VLP5rVpxozQ"
+},
+{
+"title": "In This Town, Every Worry Turns Into a BALLOON",
+"thing": "balloon",
+"trigger": "worry",
+"combo": "worry>balloon",
+"friend": "Dot",
+"place": "rock",
+"id": "Y3SQ13LM2gE"
 }
 ]
