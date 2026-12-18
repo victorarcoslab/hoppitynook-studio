@@ -160,5 +160,14 @@
 "friend": "Otto",
 "place": "rock",
 "id": "GcZLK0Hot6Q"
+},
+{
+"title": "In This Town, Every Sorry Turns Into a LANTERN",
+"thing": "lantern",
+"trigger": "sorry (apology)",
+"combo": "sorry (apology)>lantern",
+"friend": "Ziggy",
+"place": "tower",
+"id": "NSEJIMWNcQk"
 }
 ]
