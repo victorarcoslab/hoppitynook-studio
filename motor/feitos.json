@@ -169,5 +169,14 @@
 "friend": "Ziggy",
 "place": "tower",
 "id": "NSEJIMWNcQk"
+},
+{
+"title": "In This Town, Every Boredom Turns Into a KITE",
+"thing": "kite",
+"trigger": "'I'm bored'",
+"combo": "'I'm bored'>kite",
+"friend": "Koa",
+"place": "tree",
+"id": "N7_y9WKfz1s"
 }
 ]
